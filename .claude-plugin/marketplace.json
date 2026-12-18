@@ -1,0 +1,15 @@
+{
+  "name": "skill-metaskill",
+  "owner": {
+    "name": "Ricardo Decal"
+  },
+  "metadata": {
+    "description": "Author and review reusable agent skills."
+  },
+  "plugins": [
+    {
+      "name": "skill-metaskill",
+      "source": "./"
+    }
+  ]
+}

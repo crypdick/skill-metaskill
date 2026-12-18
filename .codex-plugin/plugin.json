@@ -1,0 +1,21 @@
+{
+  "name": "skill-metaskill",
+  "version": "0.1.0",
+  "description": "Design, write, and review agent skills using real requests and project conventions.",
+  "author": {
+    "name": "Ricardo Decal"
+  },
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Skill Metaskill",
+    "shortDescription": "Design, write, and review agent skills",
+    "developerName": "Ricardo Decal",
+    "category": "Coding",
+    "capabilities": ["Interactive", "Read", "Write"],
+    "defaultPrompt": [
+      "Turn this workflow into a skill",
+      "Review this skill for ambiguous triggers",
+      "Simplify this SKILL.md without changing behavior"
+    ]
+  }
+}

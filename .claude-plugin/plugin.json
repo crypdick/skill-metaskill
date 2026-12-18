@@ -1,0 +1,8 @@
+{
+  "name": "skill-metaskill",
+  "version": "0.1.0",
+  "description": "Design, write, and review agent skills using real requests and project conventions.",
+  "author": {
+    "name": "Ricardo Decal"
+  }
+}
