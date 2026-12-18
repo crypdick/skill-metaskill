@@ -17,15 +17,15 @@ with the deployment. A correct edit in the wrong repo won't change behavior.
   immediate children of `skills/` won't find `skills/category/name/SKILL.md`.
   Inspect how it reads descriptions, limits content, and grants access.
 
-For Claude Code and Codex, prefer one source tree. This repo illustrates
-the distinction between listing a plugin and loading it:
+For Claude Code and Codex, prefer one source tree. In the dual-plugin
+layout used by skill-metaskill, listing and loading are separate:
 
 | Host | Marketplace at repo root | Manifest at plugin root |
 | --- | --- | --- |
 | Claude Code | `.claude-plugin/marketplace.json` | `.claude-plugin/plugin.json` |
 | Codex | `.agents/plugins/marketplace.json` | `.codex-plugin/plugin.json` |
 
-Follow the marketplace entry to the plugin root. Here both point to `./`;
+Follow the marketplace entry to the plugin root. Both can point to `./`;
 a larger application can ship just `./plugin`. Resolve skill paths from
 there. Preserve other supported layouts. If hook discovery forces a second
 package tree, generate it from one source and fail CI on changed, missing,
@@ -56,6 +56,23 @@ is `null` or a denial string. Test shell commands separately from structured
 file edits: they don't supply the same path evidence. For paired pre/post
 checks, handle a missing post event. A hook isn't a sandbox or a rollback.
 
+For example, if a project generates a second plugin tree, a project rule
+could point to its own checker:
+
+```toml
+# .i-insist/generated-plugin.toml
+[[rules]]
+id = "plugin/generated-copy"
+checker = ["python3", "../tools/protect_generated.py"]
+```
+
+Resolve the script relative to the TOML file. For direct edits, check
+`file_write` and `file_edit` events against the generated directory using the
+absolute `paths`. Name the source and regeneration command in the denial.
+Don't parse a patch fragment as a complete Markdown file. Keep the CI drift
+check: a shell command may have no explicit paths. A shared source tree
+needs neither this rule nor a sync script.
+
 ## What proves the release works?
 
 Install the artifact into an isolated profile and use it from an unrelated
@@ -64,16 +81,24 @@ bundled command on disposable inputs. Test each advertised installation mode.
 A valid manifest alone doesn't prove the marketplace points to it.
 
 For automated releases, trace a push through the existing workflow before
-changing versions:
+changing versions. A common GitHub Actions setup for a skill-only plugin:
 
-- Run read-only checks on pull requests. Restrict write access to the release
-  job after checks pass on the intended branch.
-- Choose one version source. Update the manifests, versioned listings, and
-  any package or lockfile that records it together. Verify the resulting
-  artifact, not just the source before the bump.
-- Compare the tested commit with the branch tip. Skip superseded runs and
-  recognize retries of the same release instead of bumping twice. Test the
-  first push too: there may be no previous manifest to read.
+1. Run the same checks locally and on pushes and pull requests. For example,
+   use `prek run --all-files` for file hygiene, package checks, and tests.
+   Pin action revisions. Give the quality job read-only access.
+2. Gate a separate release job on quality and a push to `main`. Give only
+   that job permission to write contents. Serialize by ref. Compare the
+   tested SHA to the latest branch tip and skip superseded runs.
+3. Choose one version source. For a plugin without a language package, use
+   the Claude plugin manifest. On first push keep its declared version.
+   Otherwise compare with the previous branch tip: preserve an explicit
+   increase, bump patch if unchanged, and reject decreases.
+4. Synchronize versioned listings and manifests. Include the package version
+   and lockfile only when they belong to the release. Run the checks again
+   on the prepared files, stage just those files, and push without force.
+5. Record the source SHA in the release commit. Exercise first push,
+   ordinary patch, manual bump, retry, and stale push in disposable Git
+   histories. A retry must not publish another version.
 
 A plugin version commit, publishing a CLI, and updating a live checkout are
 different operations. Report which actually happened.

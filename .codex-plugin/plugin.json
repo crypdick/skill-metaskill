@@ -11,7 +11,11 @@
     "shortDescription": "Design, write, and review agent skills",
     "developerName": "Ricardo Decal",
     "category": "Coding",
-    "capabilities": ["Interactive", "Read", "Write"],
+    "capabilities": [
+      "Interactive",
+      "Read",
+      "Write"
+    ],
     "defaultPrompt": [
       "Turn this workflow into a skill",
       "Review this skill for ambiguous triggers",
