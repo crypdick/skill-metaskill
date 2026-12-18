@@ -1,6 +1,6 @@
 ---
 name: skill-metaskill
-description: Design, write, review, simplify, or package agent skills (SKILL.md). Use to turn workflows into skills, diagnose misfires, or review skill plugin layout, hooks, and releases.
+description: Agent skill authoring and packaging. Use to design, write, review, or simplify SKILL.md files, diagnose skill triggers, or check plugin layout, hooks, and releases for agent skills.
 ---
 
 # Authoring agent skills
