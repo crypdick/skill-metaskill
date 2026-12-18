@@ -6,7 +6,7 @@ better description, a change to an existing skill, or no new skill at all.
 
 ## Use it
 
-Give your agent [SKILL.md](skills/skill-metaskill/SKILL.md) directly or copy
+Point your agent at [SKILL.md](skills/skill-metaskill/SKILL.md) or copy
 the self-contained `skills/skill-metaskill/` directory into your skills folder.
 
 Try these requests:
@@ -15,6 +15,9 @@ Try these requests:
 - “Turn this runbook into a skill. Match the neighboring skills in this repo.”
 - “Why does my release skill run when I only ask for release notes? Review it
   without changing files.”
+
+For plugin layout, CI, releases, and choosing between guidance, tests, and
+tool guards, see [Shipping a skill](skills/skill-metaskill/references/infrastructure.md).
 
 ## Local plugin setup
 
