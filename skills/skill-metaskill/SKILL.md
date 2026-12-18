@@ -1,6 +1,6 @@
 ---
 name: skill-metaskill
-description: Design, write, review, or simplify agent skills (SKILL.md). Use to turn a workflow into a skill or diagnose why a skill triggers or behaves incorrectly.
+description: Design, write, review, simplify, or package agent skills (SKILL.md). Use to turn workflows into skills, diagnose misfires, or review skill plugin layout, hooks, and releases.
 ---
 
 # Authoring agent skills
@@ -30,6 +30,9 @@ for it independently or it needs different context or authority. Unattended
 intake and interactive relationship reviews can share note rules without
 sharing a conversation. For a variant, check the target system's vocabulary
 and operations. Flag missing capabilities rather than inventing commands.
+
+For plugin packaging, hook choices, CI, releases, or a skill that doesn't
+show up after installation, read [Shipping a skill](references/infrastructure.md).
 
 ## Write for the next decision
 
