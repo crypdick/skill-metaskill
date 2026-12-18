@@ -1,0 +1,63 @@
+name: Quality
+
+on:
+  push:
+  pull_request:
+
+concurrency:
+  group: quality-and-release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
+        with:
+          enable-cache: false
+      - run: uvx prek==0.6.0 run --all-files
+
+  release:
+    needs: quality
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+      - name: Prepare release version
+        id: release
+        env:
+          PREVIOUS_SHA: ${{ github.event.before }}
+        run: |
+          git fetch origin main
+          if [ "$(git rev-parse FETCH_HEAD)" != "$GITHUB_SHA" ]; then
+            echo "Branch advanced; skipping this release."
+            exit 0
+          fi
+          python3 scripts/prepare_release.py --source "$GITHUB_SHA" --previous "$PREVIOUS_SHA"
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
+        if: steps.release.outputs.state == 'new'
+        with:
+          enable-cache: false
+      - name: Verify release
+        if: steps.release.outputs.state == 'new'
+        run: uvx prek==0.6.0 run --all-files
+      - name: Commit release version
+        if: steps.release.outputs.state == 'new'
+        env:
+          RELEASE_VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add .claude-plugin/plugin.json .claude-plugin/marketplace.json .codex-plugin/plugin.json
+          git commit --allow-empty -m "Release $RELEASE_VERSION" -m "Source-Commit: $GITHUB_SHA"
+          git push origin HEAD:main

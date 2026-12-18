@@ -1,0 +1,5 @@
+.new-feature/
+.worktrees/
+*.local.toml
+__pycache__/
+.ruff_cache/
